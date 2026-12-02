@@ -1530,6 +1530,13 @@ fn save_edit_buffer(state: &mut AppState) -> Result<()> {
         new_item_index = Some(state.cursor_position);
     }
 
+    // A new item starts with no parent_id, and storage and `totui todo list`
+    // report the stored value as is, so work it out from the indentation here,
+    // as indent, outdent and move already do.
+    if new_item_index.is_some() {
+        state.todo_list.recalculate_parent_ids();
+    }
+
     // Fire appropriate event based on whether this was a new item or edit
     if let Some(idx) = new_item_index {
         // New item created - fire OnAdd
@@ -3635,5 +3642,61 @@ mod rollover_tests {
 
         handle_key_event(key(KeyCode::Home), &mut state).unwrap();
         assert_eq!(state.help_scroll, 0);
+    }
+}
+
+#[cfg(test)]
+mod new_item_parent_tests {
+    use super::*;
+    use crate::app::AppState;
+    use crate::keybindings::KeybindingCache;
+    use crate::plugin::{PluginActionRegistry, PluginLoader};
+    use crate::project::Project;
+    use crate::todo::{TodoItem, TodoList};
+    use crate::ui::theme::Theme;
+    use chrono::Local;
+
+    fn make_state(items: Vec<TodoItem>) -> AppState {
+        let todo_list = TodoList {
+            revision: crate::todo::list::ListRevision::new(0),
+            date: Local::now().date_naive(),
+            items,
+            file_path: std::path::PathBuf::from("/tmp/test.md"),
+        };
+        AppState::new(
+            todo_list,
+            Theme::default(),
+            KeybindingCache::default(),
+            1000,
+            None,
+            None,
+            Project::default_project(),
+            PluginLoader::new(),
+            vec![],
+            PluginActionRegistry::new(),
+            crate::config::AutoRolloverPref::Ask,
+        )
+    }
+
+    fn add_below_cursor(state: &mut AppState, content: &str, indent_level: usize) {
+        state.is_creating_new_item = true;
+        state.insert_above = false;
+        state.pending_indent_level = indent_level;
+        state.edit_buffer = content.to_string();
+        save_edit_buffer(state).unwrap();
+    }
+
+    #[test]
+    fn test_item_added_in_the_tui_gets_a_parent_id_from_its_indent() {
+        let mut state = make_state(vec![TodoItem::new("Parent".into(), 0)]);
+        let parent_id = state.todo_list.items[0].id;
+        state.cursor_position = 0;
+
+        add_below_cursor(&mut state, "Child", 1);
+        add_below_cursor(&mut state, "Second child", 1);
+        add_below_cursor(&mut state, "Next top level", 0);
+
+        let parents: Vec<_> = state.todo_list.items.iter().map(|i| i.parent_id).collect();
+        assert_eq!(parents, vec![None, Some(parent_id), Some(parent_id), None]);
     }
 }
