@@ -14,6 +14,8 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 use uuid::Uuid;
 
+const CACHE_SLOTS: usize = 16;
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Conflict {
     pub id: Uuid,
@@ -89,14 +91,35 @@ impl Cache {
         root.join("sync-cache.db").exists()
     }
 
+    /// Each running TUI owns one cache slot, so several TUIs can share a workspace.
+    /// Slot 0 is the workspace root; extra slots live under `instances/` and
+    /// stay consistent with each other through the server.
+    fn lease(root: &Path) -> Result<(PathBuf, rusqlite::Connection)> {
+        for slot in 0..CACHE_SLOTS {
+            let dir = if slot == 0 {
+                root.to_path_buf()
+            } else {
+                root.join("instances").join(slot.to_string())
+            };
+            std::fs::create_dir_all(&dir)?;
+            let lease = rusqlite::Connection::open(dir.join("sync-cache-lock.db"))?;
+            lease.busy_timeout(Duration::ZERO)?;
+            match lease.execute_batch("BEGIN EXCLUSIVE") {
+                Ok(()) => return Ok((dir, lease)),
+                Err(e) if e.sqlite_error_code() == Some(rusqlite::ErrorCode::DatabaseBusy) => {}
+                Err(e) => {
+                    return Err(e).with_context(|| {
+                        format!("Could not lock remote cache in {}", dir.display())
+                    });
+                }
+            }
+        }
+        anyhow::bail!("All {CACHE_SLOTS} remote cache slots are in use; close another TUI")
+    }
+
     pub fn open(root: &Path, initial: impl FnOnce() -> Result<SyncSnapshot>) -> Result<Arc<Self>> {
-        std::fs::create_dir_all(root)?;
-        let lease = rusqlite::Connection::open(root.join("sync-cache-lock.db"))?;
-        lease.busy_timeout(Duration::ZERO)?;
-        lease
-            .execute_batch("BEGIN EXCLUSIVE")
-            .context("This remote workspace is already open in another TUI")?;
-        let (mut store, saved) = persistence::Store::open(root)?;
+        let (root, lease) = Self::lease(root)?;
+        let (mut store, saved) = persistence::Store::open(&root)?;
         let fresh = saved.is_none();
         let state = if let Some(saved) = saved {
             saved
@@ -1121,12 +1144,23 @@ mod tests {
     }
 
     #[test]
-    fn test_second_process_cannot_overwrite_open_cache() {
+    fn test_second_process_uses_separate_cache_slot() {
         let root = tempfile::tempdir().unwrap();
-        let cache = Cache::open(root.path(), || Ok(initial())).unwrap();
-        assert!(Cache::open(root.path(), || Ok(initial())).is_err());
-        drop(cache);
-        assert!(Cache::open(root.path(), || panic!()).is_ok());
+        let first = Cache::open(root.path(), || Ok(initial())).unwrap();
+        let mut edited = list(&first);
+        edited.items[0].content = "first only".into();
+        first.save(&[(&edited, "default")]).unwrap();
+
+        let second = Cache::open(root.path(), || Ok(initial())).unwrap();
+        assert!(root.path().join("instances/1/sync-cache.db").exists());
+        assert_eq!(list(&second).items[0].content, "task 0");
+        drop(second);
+
+        let reopened = Cache::open(root.path(), || panic!("Slot 1 must be warm")).unwrap();
+        assert_eq!(list(&reopened).items[0].content, "task 0");
+        drop((first, reopened));
+        let primary = Cache::open(root.path(), || panic!("Slot 0 must be warm")).unwrap();
+        assert_eq!(list(&primary).items[0].content, "first only");
     }
     #[test]
     fn test_sync_cycle_conflict_resolution_and_lost_response_retry() {

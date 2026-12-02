@@ -184,7 +184,12 @@ latency). There is no periodic full-snapshot download. After the first successfu
 can start and edit offline. Edits and in-flight request IDs survive exit or crashes;
 reopening the same remote workspace resumes syncing. The status bar shows queued
 edits, sync errors, and conflicts. F6 opens conflicts or displays the latest error.
-Only one TUI may open the same server/account cache at a time.
+Several TUIs can open the same server/account at once. Each running TUI locks
+its own cache slot: the first uses the workspace cache, and later ones use
+`instances/<n>/` beneath it (up to 16). Slots sync with each other through the
+server, so an edit in one TUI appears in the others once it uploads. A new slot
+needs a connection for its first download; after that it starts offline too.
+Queued offline edits stay in their slot and upload the next time a TUI opens it.
 
 Concurrent edits to the same task always require a decision, including edits to
 different fields. Choose `l` to keep your version, `s` to keep the server version,
