@@ -40,6 +40,10 @@ impl From<TodoState> for FfiTodoState {
             TodoState::Exclamation => FfiTodoState::Exclamation,
             TodoState::InProgress => FfiTodoState::InProgress,
             TodoState::Cancelled => FfiTodoState::Cancelled,
+            // The plugin ABI predates Ready and is layout-checked when a plugin
+            // loads, so adding a variant would stop every existing plugin from
+            // loading. Plugins see a Ready todo as pending; it is not started.
+            TodoState::Ready => FfiTodoState::Empty,
         }
     }
 }

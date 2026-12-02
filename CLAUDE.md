@@ -145,7 +145,7 @@ See `DB_DESIGN.md` for full schema details.
 
 ## Key Conventions
 
-- **Todo states**: ` ` (empty), `x` (done), `?` (question), `!` (important)
+- **Todo states**: ` ` (empty), `x` (done), `?` (question), `!` (important), `*` (in progress), `-` (cancelled), `>` (ready: cleared to pick up, not started; plugins see it as empty because the plugin ABI predates it)
 - **Date format**: YYYY-MM-DD for storage, "Month DD, YYYY" for display
 - **Timestamps**: RFC3339 format
 - **Configuration**: `~/.config/to-tui/config.toml`

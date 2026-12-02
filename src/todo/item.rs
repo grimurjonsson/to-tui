@@ -202,6 +202,9 @@ mod tests {
         assert_eq!(item.state, TodoState::Cancelled);
 
         item.cycle_state();
+        assert_eq!(item.state, TodoState::Ready);
+
+        item.cycle_state();
         assert_eq!(item.state, TodoState::Empty);
     }
 

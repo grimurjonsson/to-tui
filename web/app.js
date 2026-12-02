@@ -24,8 +24,10 @@ const stateIcons = {
   "?": "[?]",
   "!": "[!]",
   "-": "[-]",
+  ">": "[>]",
 };
-const stateOrder = [" ", "*", "x", "?", "!", "-"];
+// Ready comes last, as in the TUI, so the usual pending -> done cycle is unchanged.
+const stateOrder = [" ", "*", "x", "?", "!", "-", ">"];
 const PAGE_LINES = 14;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const complete = (item) => ["x", "-"].includes(item.state);

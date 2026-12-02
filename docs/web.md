@@ -382,7 +382,7 @@ available for keyboard use or whenever dragging is inconvenient.
 ## State indicators and quick completion
 
 Task rows and the editor use ⬜ pending, 🔄 in progress, ✅ done, ❔ question,
-❗ important, and 🚫 cancelled. Click or tap a row's state icon to mark that task
+❗ important, 🚫 cancelled, and ⏩ ready (cleared for a person or agent to pick up). Click or tap a row's state icon to mark that task
 done; click a done task again to return it to pending. Keyboard users can focus
 the checkbox and press Space or Enter. The control has a 44px touch target and
 an accessible checked state. It changes only that task, preserving descendants

@@ -1545,6 +1545,12 @@ mod tests {
         let loaded = load_from_test_db(&conn, date);
 
         assert_eq!(loaded[0].state, TodoState::InProgress);
+
+        // Ready round-trips as its own state rather than falling back to pending
+        list.items[0].state = TodoState::Ready;
+        save_to_test_db(&conn, &list);
+        let loaded = load_from_test_db(&conn, date);
+        assert_eq!(loaded[0].state, TodoState::Ready);
     }
 
     #[test]

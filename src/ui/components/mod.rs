@@ -252,7 +252,7 @@ fn render_help_overlay(f: &mut Frame, state: &mut AppState) {
             Action::CycleState,
             key_style,
         ),
-        Span::styled("Cycle: [ ]→[x]→[*]→[?]→[!]→[-]", desc_style),
+        Span::styled("Cycle: [ ]→[x]→[*]→[?]→[!]→[-]→[>]", desc_style),
     ]));
     lines.push(Line::from(""));
 

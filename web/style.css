@@ -36,6 +36,8 @@
   --sage: #8fb07a;
   --coral: #e2735f;
   --lav: #b39ddb;
+  /* Ready: free to pick up. Cool against the warm in-progress amber. */
+  --teal: #7fb3ad;
   --pitch: 32px;
   --sans:
     "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -657,6 +659,9 @@ main {
 }
 .symbol[data-state="?"] {
   color: var(--lav);
+}
+.symbol[data-state=">"] {
+  color: var(--teal);
 }
 .symbol[data-state="-"] {
   color: var(--faint);

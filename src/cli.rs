@@ -189,7 +189,7 @@ pub enum TodoCommand {
         content: Option<String>,
         #[arg(long)]
         description: Option<String>,
-        /// ' ' pending, '*' in progress, 'x' done, '?' question, '!' important, '-' cancelled
+        /// ' ' pending, '*' in progress, 'x' done, '?' question, '!' important, '-' cancelled, '>' ready to pick up
         #[arg(long)]
         state: Option<String>,
         /// Due date, YYYY-MM-DD

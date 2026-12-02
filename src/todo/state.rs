@@ -8,6 +8,8 @@ pub enum TodoState {
     Exclamation, // [!]
     InProgress,  // [*]
     Cancelled,   // [-]
+    /// Refined and free to pick up, by a person or an agent; not started yet.
+    Ready, // [>]
 }
 
 impl TodoState {
@@ -19,6 +21,7 @@ impl TodoState {
             Self::Exclamation => '!',
             Self::InProgress => '*',
             Self::Cancelled => '-',
+            Self::Ready => '>',
         }
     }
 
@@ -30,6 +33,7 @@ impl TodoState {
             '!' => Some(Self::Exclamation),
             '*' => Some(Self::InProgress),
             '-' => Some(Self::Cancelled),
+            '>' => Some(Self::Ready),
             _ => None,
         }
     }
@@ -41,7 +45,9 @@ impl TodoState {
             Self::InProgress => Self::Question,
             Self::Question => Self::Exclamation,
             Self::Exclamation => Self::Cancelled,
-            Self::Cancelled => Self::Empty,
+            // Ready sits at the end so the common pending -> done cycle is unchanged.
+            Self::Cancelled => Self::Ready,
+            Self::Ready => Self::Empty,
         }
     }
 
@@ -58,7 +64,7 @@ impl TodoState {
 
     /// Parse a state from a string representation.
     /// Accepts: " " or "" for Empty, "x"/"X" for Checked, "?" for Question,
-    /// "!" for Exclamation, "*" for InProgress, "-" for Cancelled
+    /// "!" for Exclamation, "*" for InProgress, "-" for Cancelled, ">" for Ready
     pub fn parse(s: &str) -> Option<Self> {
         match s.trim() {
             " " | "" => Some(Self::Empty),
@@ -67,6 +73,7 @@ impl TodoState {
             "!" => Some(Self::Exclamation),
             "*" => Some(Self::InProgress),
             "-" => Some(Self::Cancelled),
+            ">" => Some(Self::Ready),
             _ => None,
         }
     }
@@ -90,6 +97,7 @@ mod tests {
         assert_eq!(TodoState::Exclamation.to_char(), '!');
         assert_eq!(TodoState::InProgress.to_char(), '*');
         assert_eq!(TodoState::Cancelled.to_char(), '-');
+        assert_eq!(TodoState::Ready.to_char(), '>');
     }
 
     #[test]
@@ -101,6 +109,7 @@ mod tests {
         assert_eq!(TodoState::from_char('!'), Some(TodoState::Exclamation));
         assert_eq!(TodoState::from_char('*'), Some(TodoState::InProgress));
         assert_eq!(TodoState::from_char('-'), Some(TodoState::Cancelled));
+        assert_eq!(TodoState::from_char('>'), Some(TodoState::Ready));
         assert_eq!(TodoState::from_char('z'), None);
     }
 
@@ -111,7 +120,14 @@ mod tests {
         assert_eq!(TodoState::InProgress.cycle(), TodoState::Question);
         assert_eq!(TodoState::Question.cycle(), TodoState::Exclamation);
         assert_eq!(TodoState::Exclamation.cycle(), TodoState::Cancelled);
-        assert_eq!(TodoState::Cancelled.cycle(), TodoState::Empty);
+        assert_eq!(TodoState::Cancelled.cycle(), TodoState::Ready);
+        assert_eq!(TodoState::Ready.cycle(), TodoState::Empty);
+    }
+
+    #[test]
+    fn test_parse_ready() {
+        assert_eq!(TodoState::parse(">"), Some(TodoState::Ready));
+        assert_eq!(TodoState::parse(" > "), Some(TodoState::Ready));
     }
 
     #[test]
@@ -122,6 +138,7 @@ mod tests {
         assert!(!TodoState::Exclamation.is_complete());
         assert!(!TodoState::InProgress.is_complete());
         assert!(TodoState::Cancelled.is_complete());
+        assert!(!TodoState::Ready.is_complete());
     }
 
     #[test]
@@ -132,5 +149,6 @@ mod tests {
         assert_eq!(format!("{}", TodoState::Exclamation), "[!]");
         assert_eq!(format!("{}", TodoState::InProgress), "[*]");
         assert_eq!(format!("{}", TodoState::Cancelled), "[-]");
+        assert_eq!(format!("{}", TodoState::Ready), "[>]");
     }
 }

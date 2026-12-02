@@ -79,7 +79,7 @@ pub struct UpdateTodoRequest {
     #[schemars(description = "New content text for the todo.")]
     pub content: Option<String>,
     #[schemars(
-        description = "New state: ' ' (pending), '*' (in progress), 'x' (done), '?' (question), '!' (important), '-' (cancelled). Set '*' while actively working on an item and 'x' when it is finished."
+        description = "New state: ' ' (pending), '*' (in progress), 'x' (done), '?' (question), '!' (important), '-' (cancelled), '>' (ready: free to pick up, not started). Set '*' while actively working on an item and 'x' when it is finished."
     )]
     pub state: Option<String>,
     #[schemars(description = "New due date in YYYY-MM-DD format.")]
@@ -145,6 +145,7 @@ impl From<&TodoItem> for TodoItemResponse {
                 TodoState::Exclamation => "important",
                 TodoState::InProgress => "in_progress",
                 TodoState::Cancelled => "cancelled",
+                TodoState::Ready => "ready",
             }
             .to_string(),
             indent_level: item.indent_level,
@@ -261,6 +262,7 @@ impl TodoListResponse {
                 "?" => "❔",
                 "!" => "❗",
                 "-" => "🚫",
+                ">" => "⏩",
                 _ => {
                     if Self::has_completed_descendants(items, i) {
                         "🔳"

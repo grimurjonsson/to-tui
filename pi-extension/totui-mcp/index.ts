@@ -219,7 +219,7 @@ export default function (pi: ExtensionAPI) {
 		...scope, content: Type.String(), description: Type.Optional(Type.String()),
 		due_date: Type.Optional(Type.String()), parent_id: Type.Optional(Type.String()),
 	}));
-	register("update_todo", "Update a todo: space pending, * focus, x done, ? question, ! important, - cancelled.", Type.Object({
+	register("update_todo", "Update a todo: space pending, * focus, x done, ? question, ! important, - cancelled, > ready (cleared to pick up).", Type.Object({
 		...scope, id, content: Type.Optional(Type.String()), description: Type.Optional(Type.String()),
 		due_date: Type.Optional(Type.String()), state: Type.Optional(StringEnum([" ", "*", "x", "?", "!", "-"] as const)),
 	}));

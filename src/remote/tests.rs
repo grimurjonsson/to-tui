@@ -567,6 +567,32 @@ fn test_browser_login_cancel_and_expired_grant() {
 }
 
 #[test]
+fn test_ready_state_round_trips_through_the_remote_server() {
+    // Ready ('>') is newer than the other states; a peer that dropped it back to
+    // pending would quietly lose who may pick the work up.
+    let server = Server::start();
+    let client = server.client("session=alice");
+    let date = Local::now().date_naive();
+    let mut list = client.load("default", date, false, PathBuf::new()).unwrap();
+    list.add_item("pick me up".into());
+    list.items[0].state = crate::todo::TodoState::Ready;
+    client.save(&[(&list, "default")]).unwrap();
+
+    let reloaded = client.load("default", date, false, PathBuf::new()).unwrap();
+    assert_eq!(reloaded.items[0].state, crate::todo::TodoState::Ready);
+    let snapshot = client.sync_snapshot().unwrap();
+    let task = snapshot
+        .tasks
+        .iter()
+        .find(|t| t.id == list.items[0].id)
+        .unwrap();
+    assert_eq!(
+        task.resource.as_ref().unwrap().item.state,
+        crate::todo::TodoState::Ready
+    );
+}
+
+#[test]
 fn test_task_etags_stale_writes_idempotency_and_unrelated_edits() {
     use super::protocol::{Mutation, SyncBatch, TaskVersion};
     let server = Server::start();

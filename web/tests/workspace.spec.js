@@ -1033,6 +1033,7 @@ test("right-click state menu saves all states, preserves drafts, and supports ke
     ["!", "[!] Important"],
     ["-", "[-] Cancelled"],
     ["x", "[x] Done"],
+    [">", "[>] Ready"],
     [" ", "[ ] Pending"],
   ];
   for (const [state, label] of states) {
@@ -1043,7 +1044,7 @@ test("right-click state menu saves all states, preserves drafts, and supports ke
     await expect(
       page.getByRole("menu", { name: "State of Context task" }),
     ).toBeVisible();
-    await expect(page.getByRole("menuitemradio")).toHaveCount(6);
+    await expect(page.getByRole("menuitemradio")).toHaveCount(7);
     await page.getByRole("menuitemradio", { name: label, exact: true }).click();
     await expect(page.locator("#state-menu")).toBeHidden();
     await expect.poll(() => cli("get", task.id).state).toBe(state);
@@ -1057,9 +1058,10 @@ test("right-click state menu saves all states, preserves drafts, and supports ke
   await expect(
     page.getByRole("menuitemradio", { name: "[ ] Pending" }),
   ).toBeFocused();
+  // Ready sits right after Pending in the menu.
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
-  await expect.poll(() => cli("get", task.id).state).toBe("*");
+  await expect.poll(() => cli("get", task.id).state).toBe(">");
   await expect(checkbox).toBeEnabled();
   await checkbox.click({ button: "right" });
   await page.keyboard.press("Escape");

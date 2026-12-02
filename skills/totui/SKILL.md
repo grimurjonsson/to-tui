@@ -51,6 +51,9 @@ Exactly one leaf should be `*` while work is in progress. At a milestone boundar
 | `?` | Waiting on a user decision |
 | `!` | Needs attention |
 | `-` | Cancelled |
+| `>` | Ready: the user cleared it for an agent to pick up |
+
+You may start `>` items under your root without asking when the user asks you to pick up or continue work. A plain pending item is backlog and waits for the user. Create new items as pending; marking work ready is the user's call.
 
 Never mark a milestone complete merely because code was written. Test or otherwise verify its claim first. Add a milestone when material new work appears. Don't leave active work looking pending.
 

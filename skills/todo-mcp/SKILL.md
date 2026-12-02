@@ -59,6 +59,7 @@ A conflict is an error, not permission to overwrite. Reload, explain the concurr
 | `?` | Needs clarification |
 | `!` | Important |
 | `-` | Cancelled |
+| `>` | Ready (cleared to pick up, not started) |
 
 Priorities are `P0` (critical), `P1` (high), and `P2` (medium), or unset. Mark work in progress when starting and done only when verified. Set state `x` explicitly to complete; don't toggle a task that might already be complete.
 

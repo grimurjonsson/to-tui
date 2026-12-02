@@ -35,6 +35,7 @@ fn compute_base_style(state: TodoState, theme: &Theme, is_in_selection: bool) ->
             TodoState::Exclamation => Style::default().fg(theme.exclamation),
             TodoState::InProgress => Style::default().fg(theme.in_progress),
             TodoState::Cancelled => Style::default().fg(theme.cancelled),
+            TodoState::Ready => Style::default().fg(theme.ready),
             _ => Style::default().fg(theme.foreground),
         }
     }

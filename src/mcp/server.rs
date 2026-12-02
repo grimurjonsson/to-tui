@@ -154,7 +154,7 @@ impl TodoMcpServer {
 
     #[tool(
         name = "update_todo",
-        description = "Update an existing todo's content, state, priority, due date, or description. State values: ' ' (pending), '*' (in progress), 'x' (done), '?' (question), '!' (important), '-' (cancelled). While working on an item set it to '*'; when finished set it to 'x'. Priority values: 'P0' (critical), 'P1' (high), 'P2' (medium)."
+        description = "Update an existing todo's content, state, priority, due date, or description. State values: ' ' (pending), '*' (in progress), 'x' (done), '?' (question), '!' (important), '-' (cancelled), '>' (ready: free to pick up, not started). While working on an item set it to '*'; when finished set it to 'x'. Priority values: 'P0' (critical), 'P1' (high), 'P2' (medium)."
     )]
     async fn update_todo(
         &self,
@@ -243,7 +243,7 @@ impl rmcp::ServerHandler for TodoMcpServer {
                 - delete_todo: Delete todo and children.\n\
                 - mark_complete: Toggle done/pending.\n\
                 - list_projects: List all available projects.\n\n\
-                STATES: ' '=pending, '*'=in progress, 'x'=done, '?'=question, '!'=important, '-'=cancelled.\n\
+                STATES: ' '=pending, '*'=in progress, 'x'=done, '?'=question, '!'=important, '-'=cancelled, '>'=ready (free to pick up, not started).\n\
                 PRIORITIES: P0=critical, P1=high, P2=medium (optional; shown as [P0] etc. in 'formatted').\n\n\
                 WORKING ON ITEMS:\n\
                 - When you start working on an item, set its state to '*' (in progress) so the user sees it live in the TUI.\n\

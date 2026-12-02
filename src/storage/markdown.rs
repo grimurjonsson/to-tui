@@ -369,6 +369,20 @@ mod tests {
     }
 
     #[test]
+    fn test_round_trip_ready_state() {
+        let date = create_test_date();
+        let path = create_test_path();
+        let mut list = TodoList::new(date, path.clone());
+        list.add_item_with_indent("Pick me up".to_string(), 0);
+        list.items[0].state = TodoState::Ready;
+
+        let markdown = serialize_todo_list_clean(&list);
+        assert!(markdown.contains("- [>] Pick me up"), "{markdown}");
+        let parsed = parse_todo_list(&markdown, date, path).unwrap();
+        assert_eq!(parsed.items[0].state, TodoState::Ready);
+    }
+
+    #[test]
     fn test_parse_skips_non_checkbox_lines() {
         let content = r#"# Todo List - December 31, 2025
 

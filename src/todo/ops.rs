@@ -23,7 +23,7 @@ use crate::storage::rollover::{
 use crate::todo::{Priority, TodoItem, TodoList, TodoState};
 
 /// Every state a todo can hold, in the order they are documented to callers.
-pub const VALID_STATES: &str = "' ' (pending), '*' (in progress), 'x' (done), '?' (question), '!' (important), '-' (cancelled)";
+pub const VALID_STATES: &str = "' ' (pending), '*' (in progress), 'x' (done), '?' (question), '!' (important), '-' (cancelled), '>' (ready)";
 
 /// Failure kinds, carrying enough structure for the MCP layer to rebuild its
 /// error codes and suggestions without this module depending on them.
@@ -573,6 +573,7 @@ mod tests {
             ("?", TodoState::Question),
             ("!", TodoState::Exclamation),
             ("-", TodoState::Cancelled),
+            (">", TodoState::Ready),
         ] {
             assert_eq!(parse_state_arg(input).unwrap(), expected, "input {input:?}");
         }
@@ -582,7 +583,7 @@ mod tests {
     fn every_state_in_valid_states_doc_actually_parses() {
         // Guards against the docs listing a state the parser rejects, which is
         // exactly the drift that left '*' undocumented for so long.
-        for token in ["' '", "'*'", "'x'", "'?'", "'!'", "'-'"] {
+        for token in ["' '", "'*'", "'x'", "'?'", "'!'", "'-'", "'>'"] {
             let ch = token.trim_matches('\'');
             assert!(
                 VALID_STATES.contains(token),
@@ -773,7 +774,7 @@ mod tests {
         let suggestion = detail
             .suggestion
             .expect("invalid state carries a suggestion");
-        for token in ["' '", "'*'", "'x'", "'?'", "'!'", "'-'"] {
+        for token in ["' '", "'*'", "'x'", "'?'", "'!'", "'-'", "'>'"] {
             assert!(
                 suggestion.contains(token),
                 "{token} missing from {suggestion}"

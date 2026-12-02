@@ -9,6 +9,7 @@ pub struct Theme {
     pub exclamation: Color,
     pub in_progress: Color,
     pub cancelled: Color,
+    pub ready: Color,
     pub status_bar_bg: Color,
     pub status_bar_fg: Color,
     pub priority_p0: Color,
@@ -26,6 +27,7 @@ impl Theme {
             exclamation: Color::Red,
             in_progress: Color::Cyan,
             cancelled: Color::DarkGray,
+            ready: Color::Green,
             status_bar_bg: Color::Rgb(40, 40, 40),
             status_bar_fg: Color::White,
             priority_p0: Color::Rgb(255, 100, 100), // Red for critical
@@ -43,6 +45,7 @@ impl Theme {
             exclamation: Color::Red,
             in_progress: Color::Cyan,
             cancelled: Color::DarkGray,
+            ready: Color::Green,
             status_bar_bg: Color::Rgb(40, 40, 40),
             status_bar_fg: Color::White,
             priority_p0: Color::Rgb(255, 100, 100),
@@ -60,6 +63,7 @@ impl Theme {
             exclamation: Color::Red,
             in_progress: Color::Blue,
             cancelled: Color::Gray,
+            ready: Color::Green,
             status_bar_bg: Color::LightBlue,
             status_bar_fg: Color::Black,
             priority_p0: Color::Rgb(200, 50, 50), // Darker red for light theme
