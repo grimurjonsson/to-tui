@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>totui todo board</title>
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/kanban.css" />
+    <link rel="stylesheet" href="/todo-board.css" />
+    <script src="/todo-board.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" id="tasks-link" href="/"
+        ><span class="brand-mark">[✓]</span>totui</a
+      ><span id="connection" role="status">Connecting</span>
+      <nav class="pages" aria-label="Pages">
+        <a id="tasks-page-link" href="/">Tasks</a
+        ><a id="kanban-page-link" href="/kanban">Board</a
+        ><a href="/todo-board" aria-current="page">Todo board</a>
+      </nav>
+      <div class="top-actions">
+        <button id="refresh" aria-label="Refresh todos" title="Refresh todos">
+          ↻
+        </button>
+      </div>
+    </header>
+    <main class="kanban-workspace">
+      <div class="board-heading">
+        <h1>Todo board</h1>
+        <p id="summary">Loading</p>
+        <div class="board-tools">
+          <label class="project-pick"
+            ><span>Project</span
+            ><select id="project"></select></label
+          ><label class="project-pick"
+            ><span>Group</span
+            ><select id="group"></select></label
+          ><label class="project-pick finished-pick"
+            ><input type="checkbox" id="show-finished" /><span
+              id="show-finished-label"
+              >Show finished</span
+            ></label
+          >
+        </div>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <p class="hint board-hint">
+        Drag a card to another column, or focus it and press 1–5 (Backlog to
+        Done, left to right), to change its state.
+      </p>
+      <div id="board" class="todo-board" aria-label="Todo board"></div>
+    </main>
+  </body>
+</html>

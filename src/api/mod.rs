@@ -11,3 +11,4 @@ pub use routes::create_router;
 pub mod web;
 
 mod server_info;
+mod todo_board;

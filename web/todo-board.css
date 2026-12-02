@@ -1,0 +1,217 @@
+/* The todo board: one row of state columns per top-level todo (a lane). It
+   reuses the ledger tokens from style.css and the board chrome from
+   kanban.css; only the lane grid and todo cards are defined here. */
+.todo-board {
+  margin-top: 22px;
+  --columns: 5;
+}
+.board-hint {
+  margin: 10px 0 0;
+}
+.finished-pick input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--hl);
+}
+.lane-columns,
+.lane-cells {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+}
+.lane-columns {
+  position: sticky;
+  top: var(--topbar);
+  z-index: 1;
+  background: var(--ground);
+  border-bottom: 1px solid var(--rule-strong);
+}
+.lane-columns h2 {
+  margin: 0;
+  padding: 0 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font: 500 0.8125rem/var(--pitch) var(--sans);
+  color: var(--muted);
+}
+.lane-columns h2 span {
+  font: 0.8125rem/var(--pitch) var(--mono);
+  color: var(--faint);
+}
+.lane {
+  border-bottom: 1px solid var(--rule);
+}
+.lane-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  padding: 0 10px;
+  font: 500 0.875rem/var(--pitch) var(--sans);
+  color: var(--ink);
+  background: var(--surface);
+  border-top: 1px solid var(--rule-strong);
+}
+.lane-heading .lane-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lane-heading .lane-progress {
+  font: 0.75rem/var(--pitch) var(--mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.lane.finished .lane-heading .lane-title {
+  color: var(--muted);
+}
+.state-mark {
+  font: 500 0.8125rem/var(--pitch) var(--mono);
+  color: var(--muted);
+}
+.state-mark[data-state="x"] {
+  color: var(--sage);
+}
+.state-mark[data-state="*"] {
+  color: var(--hl);
+}
+.state-mark[data-state="!"] {
+  color: var(--coral);
+}
+.state-mark[data-state="?"] {
+  color: var(--lav);
+}
+.state-mark[data-state=">"] {
+  color: var(--teal);
+}
+.state-mark[data-state="-"] {
+  color: var(--faint);
+}
+.lane-cell {
+  min-width: 0;
+  min-height: var(--pitch);
+  padding: 4px 6px 6px;
+  border-right: 1px solid var(--rule);
+}
+.lane-cell:last-child {
+  border-right: 0;
+}
+.lane-cell.drop-target {
+  background: var(--hl-soft);
+  box-shadow: inset 2px 0 var(--hl);
+}
+.todo-card {
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  border-left: 2px solid var(--rule-strong);
+  background: var(--raised);
+  cursor: grab;
+  outline: none;
+}
+.todo-card:hover {
+  background: #2a292e;
+}
+.todo-card:focus-visible {
+  box-shadow: 0 0 0 1px var(--hl);
+}
+.todo-card.dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+.todo-card[data-state="*"] {
+  border-left-color: var(--hl);
+}
+.todo-card[data-state="x"] {
+  border-left-color: var(--sage);
+}
+.todo-card[data-state="!"] {
+  border-left-color: var(--coral);
+}
+.todo-card[data-state="?"] {
+  border-left-color: var(--lav);
+}
+.todo-card[data-state="-"] {
+  border-left-color: var(--faint);
+}
+.todo-card[data-state=">"] {
+  border-left-color: var(--teal);
+}
+.todo-card strong {
+  display: block;
+  font-weight: 400;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.todo-card[data-state="x"] strong,
+.todo-card[data-state="-"] strong {
+  color: var(--muted);
+}
+.todo-card[data-state="-"] strong {
+  text-decoration: line-through;
+  text-decoration-color: var(--faint);
+}
+.todo-card .card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 2px;
+  font: 0.6875rem/1.5 var(--mono);
+  color: var(--faint);
+}
+.todo-card .card-meta .crumb {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lane-more {
+  margin: 6px 0 0 2px;
+  font: 0.75rem/1.5 var(--mono);
+  color: var(--muted);
+}
+.todo-card .card-meta .card-state {
+  color: var(--muted);
+}
+.todo-card[data-state="!"] .card-meta .card-state {
+  color: var(--coral);
+}
+.todo-card[data-state="?"] .card-meta .card-state {
+  color: var(--lav);
+}
+.todo-card .card-meta .priority {
+  color: var(--coral);
+}
+.board-empty {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 900px) {
+  .todo-board {
+    overflow-x: auto;
+  }
+  /* Sticky does not work inside a scrolling box, and the top bar wraps here. */
+  .lane-columns {
+    position: static;
+  }
+  .board-tools {
+    flex-wrap: wrap;
+    gap: 8px 18px;
+  }
+  .project-pick select {
+    max-width: 60vw;
+  }
+  .lane-columns,
+  .lane-cells {
+    grid-template-columns: repeat(var(--columns), minmax(150px, 1fr));
+  }
+  .lane-columns,
+  .lane {
+    min-width: calc(var(--columns) * 150px);
+  }
+}
